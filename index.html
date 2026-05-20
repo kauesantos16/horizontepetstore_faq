@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ Builder — Horizonte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+#hzb *, #hzb *::before, #hzb *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+#hzb {
+  --g900: #0f2e13; --g700: #1a4a1f; --g500: #2d6e35; --g400: #4a9155; --g100: #e8f5e9;
+  --am: #c8920a;
+  --bg: #f5f1e8; --bgc: #ffffff; --bgp: #ede9de; --bgi: #faf8f3;
+  --bd: #d4cdb8; --bd2: #e8e2d4;
+  --th: #092312; --tb: #092312; --tm: #7a7a64;
+  --ss: 0 1px 4px rgba(0,0,0,.06); --sm: 0 3px 14px rgba(0,0,0,.09); --sl: 0 8px 32px rgba(0,0,0,.13);
+  --r: 12px; --rs: 8px; --lw: 280px; --th2: 52px;
+  font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--tb);
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+html, body { height: 100%; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; background: #f5f1e8; }
+
+/* TOPBAR */
+#hzb .topbar { height: var(--th2); background: var(--g700); display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 20px; flex-shrink: 0; z-index: 200; box-shadow: 0 2px 12px rgba(0,0,0,.25); }
+#hzb .brand { display: flex; align-items: center; gap: 10px; font-family: 'DM Serif Display', serif; color: #fff; font-size: 1.1rem; }
+#hzb .brand .badge { background: var(--am); color: #fff; font-family: 'DM Sans', sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .1em; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; }
+#hzb .btn-gold { display: flex; align-items: center; gap: 5px; border-radius: 20px; padding: 7px 15px; font-size: .79rem; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; border: none; background: var(--am); color: #fff; transition: background .2s; }
+#hzb .btn-gold:hover { background: #f0b429; }
+
+/* SHELL */
+#hzb .shell { display: flex; flex: 1; overflow: hidden; }
+
+/* LEFT SIDEBAR */
+#hzb .sb-left { width: var(--lw); background: var(--bgc); border-right: 1px solid var(--bd); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+#hzb .sb-top { padding: 14px 13px 10px; border-bottom: 1px solid var(--bd2); flex-shrink: 0; }
+#hzb .sb-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tm); margin-bottom: 10px; }
+#hzb .sec-list { flex: 1; overflow-y: auto; padding: 10px 10px 16px; display: flex; flex-direction: column; gap: 6px; }
+#hzb .sc { border: 1px solid var(--bd2); border-radius: var(--rs); background: var(--bgi); cursor: pointer; transition: border-color .2s, background .2s; user-select: none; }
+#hzb .sc:hover { border-color: var(--g400); }
+#hzb .sc.active { border-color: var(--g400); background: var(--g100); box-shadow: 0 0 0 2px rgba(74,145,85,.14); }
+#hzb .sc-inner { display: flex; align-items: center; gap: 8px; padding: 8px 9px; }
+#hzb .sc-ico { width: 30px; height: 30px; border-radius: 6px; background: #e0f2f1; display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; }
+#hzb .sc-info { flex: 1; min-width: 0; }
+#hzb .sc-name { font-size: .82rem; font-weight: 500; color: var(--th); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hzb .sc-type { font-size: .7rem; color: var(--tm); }
+#hzb .sc-acts { display: flex; gap: 2px; flex-shrink: 0; }
+#hzb .sc-btn { width: 22px; height: 22px; border: none; background: none; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: .7rem; color: var(--tm); opacity: 0; transition: background .15s, opacity .15s; }
+#hzb .sc:hover .sc-btn, #hzb .sc.active .sc-btn { opacity: 1; }
+#hzb .sc-btn:hover { background: var(--bd); color: var(--th); }
+#hzb .sc-btn.del:hover { background: #ffeaea; color: #c0392b; }
+#hzb .sb-empty { text-align: center; padding: 28px 16px; color: var(--tm); font-size: .8rem; font-style: italic; line-height: 1.6; }
+#hzb .btn-add { width: 100%; background: var(--g700); color: #fff; border: none; border-radius: var(--rs); padding: 9px 13px; font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .2s; }
+#hzb .btn-add:hover { background: var(--g500); }
+
+/* CENTER */
+#hzb .center { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+#hzb .center-top { height: 38px; background: var(--bgp); border-bottom: 1px solid var(--bd2); display: flex; align-items: center; padding: 0 16px; gap: 6px; flex-shrink: 0; }
+#hzb .center-top span { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tm); }
+#hzb .prev-dots { display: flex; gap: 5px; }
+#hzb .prev-dots span { width: 9px; height: 9px; border-radius: 50%; }
+#hzb .center-body { flex: 1; overflow-y: auto; padding: 24px; }
+#hzb .pframe { background: var(--bgc); border: 1px solid var(--bd); border-radius: var(--r); box-shadow: var(--sl); overflow: hidden; max-width: 860px; margin: 0 auto; padding: 32px 40px; }
+#hzb .pempty { padding: 60px; text-align: center; color: var(--tm); font-size: .9rem; font-style: italic; }
+
+/* PREVIEW FAQ */
+#hzb .ps-faqg-title { font-size: 1.1rem; font-weight: 600; color: var(--th); margin-bottom: 22px; }
+#hzb .ps-faqg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+#hzb .ps-faq { display: flex; flex-direction: column; gap: 8px; }
+#hzb .ps-fi { border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
+#hzb .ps-ft { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer; font-size: .88rem; font-weight: 500; color: var(--th); gap: 10px; background: var(--bgc); list-style: none; border: none; width: 100%; text-align: left; transition: background .15s; }
+#hzb .ps-ft::marker, #hzb .ps-ft::-webkit-details-marker { display: none; }
+#hzb .ps-ft:hover { background: var(--bgp); }
+#hzb .ps-fic { flex-shrink: 0; color: var(--tm); transition: transform .3s; display: flex; align-items: center; }
+#hzb .ps-fic svg { width: 16px; height: 16px; display: block; }
+#hzb details.ps-fi[open] .ps-fic { transform: rotate(45deg); color: var(--g400); }
+#hzb .ps-fb-inner { padding: 10px 16px 14px; font-size: .85rem; line-height: 1.7; color: var(--tb); border-top: 1px solid var(--bd); }
+#hzb .ps-fb-inner ul { padding-left: 1.4em; margin: .3em 0; }
+#hzb .ps-fb-inner ol { padding-left: 1.6em; margin: .3em 0; }
+#hzb .ps-fb-inner li { margin-bottom: .2em; }
+#hzb .ps-fb-inner strong { font-weight: 600; }
+#hzb .ps-fb-inner em { font-style: italic; }
+
+/* RIGHT EDITOR */
+#hzb .sb-right { flex: 1; background: var(--bgc); border-left: 1px solid var(--bd); display: flex; flex-direction: column; overflow: hidden; max-width: 320px; flex-shrink: 0; }
+#hzb .ed-head { height: 38px; background: var(--bgp); border-bottom: 1px solid var(--bd2); display: flex; align-items: center; padding: 0 13px; gap: 8px; flex-shrink: 0; }
+#hzb .ed-head-title { font-size: .8rem; font-weight: 600; color: var(--th); flex: 1; }
+#hzb .ed-body { flex: 1; overflow-y: auto; padding: 14px; }
+#hzb .ed-nosel { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; color: var(--tm); text-align: center; padding: 20px; }
+#hzb .ed-nosel .ico { font-size: 1.8rem; opacity: .35; }
+#hzb .ed-nosel p { font-size: .8rem; line-height: 1.6; }
+
+/* EDITOR PANELS */
+#hzb .ep { background: var(--bgc); border: 1px solid var(--bd); border-radius: var(--r); margin-bottom: 12px; overflow: hidden; box-shadow: var(--ss); }
+#hzb .ep:last-child { margin-bottom: 0; }
+#hzb .eh { background: var(--bgp); border-bottom: 1px solid var(--bd2); padding: 9px 13px; display: flex; align-items: center; gap: 7px; font-size: .79rem; font-weight: 600; color: var(--th); }
+#hzb .eh .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+#hzb .eb { padding: 12px; }
+#hzb .fr { margin-bottom: 10px; }
+#hzb .fr:last-child { margin-bottom: 0; }
+#hzb label.lb { display: block; font-size: .71rem; font-weight: 600; color: var(--tm); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+#hzb input[type=text].inp { width: 100%; background: var(--bgi); border: 1px solid var(--bd); border-radius: var(--rs); padding: 7px 10px; font-family: 'DM Sans', sans-serif; font-size: .85rem; color: var(--tb); outline: none; transition: border-color .2s; }
+#hzb input[type=text].inp:focus { border-color: var(--g400); }
+
+/* RICH TEXT */
+#hzb .rte-wrap { border: 1px solid var(--bd); border-radius: var(--rs); overflow: hidden; background: var(--bgc); }
+#hzb .rte-toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 5px 7px; background: var(--bgp); border-bottom: 1px solid var(--bd2); }
+#hzb .rte-btn { background: none; border: 1px solid transparent; border-radius: 4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .78rem; font-weight: 700; color: var(--tb); transition: background .15s; }
+#hzb .rte-btn:hover { background: var(--bd2); }
+#hzb .rte-btn.active { background: var(--g100); border-color: var(--g400); color: var(--g700); }
+#hzb .rte-sep { width: 1px; background: var(--bd); margin: 3px 2px; }
+#hzb .rte-area { min-height: 80px; padding: 10px 11px; font-family: 'DM Sans', sans-serif; font-size: .85rem; line-height: 1.75; color: var(--tb); outline: none; background: var(--bgi); overflow-y: auto; }
+#hzb .rte-area p { margin: 0 0 .4em; }
+#hzb .rte-area ul { padding-left: 1.4em; margin: .3em 0; }
+#hzb .rte-area ol { padding-left: 1.6em; margin: .3em 0; }
+#hzb .rte-area li { margin-bottom: .15em; }
+#hzb .rte-area:empty::before { content: attr(data-placeholder); color: var(--tm); font-style: italic; pointer-events: none; }
+
+/* REPEATABLE */
+#hzb .rl { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+#hzb .ri { border: 1px solid var(--bd2); border-radius: var(--rs); overflow: hidden; background: var(--bgi); }
+#hzb .rh { display: flex; align-items: center; gap: 5px; padding: 6px 9px; background: var(--bgp); border-bottom: 1px solid var(--bd2); }
+#hzb .rnum { font-size: .68rem; font-weight: 700; color: var(--tm); background: var(--bd2); border-radius: 4px; padding: 1px 5px; }
+#hzb .rlbl { flex: 1; font-size: .78rem; font-weight: 500; color: var(--th); }
+#hzb .rmove { background: none; border: 1px solid var(--bd2); border-radius: 4px; width: 22px; height: 22px; font-size: .75rem; cursor: pointer; color: var(--tm); display: flex; align-items: center; justify-content: center; }
+#hzb .rmove:disabled { opacity: .3; cursor: default; }
+#hzb .rdel { background: none; border: none; cursor: pointer; color: var(--tm); border-radius: 4px; padding: 3px 5px; font-size: .72rem; font-family: 'DM Sans', sans-serif; transition: background .15s, color .15s; }
+#hzb .rdel:hover { background: #ffeaea; color: #c0392b; }
+#hzb .rb { padding: 9px; display: flex; flex-direction: column; gap: 7px; }
+#hzb .btn-add-rep { width: 100%; background: none; border: 2px dashed var(--bd); border-radius: var(--rs); padding: 7px; font-family: 'DM Sans', sans-serif; font-size: .79rem; color: var(--g400); cursor: pointer; font-weight: 500; transition: border-color .2s, background .15s; }
+#hzb .btn-add-rep:hover { border-color: var(--g400); background: var(--bgp); }
+
+/* EXPORT MODAL */
+#hzb .exp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 500; display: none; align-items: center; justify-content: center; padding: 24px; }
+#hzb .exp-overlay.open { display: flex; }
+#hzb .exp-modal { background: var(--bgc); border-radius: var(--r); box-shadow: var(--sl); width: 100%; max-width: 700px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; animation: hzb-rise .2s ease; }
+@keyframes hzb-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+#hzb .exp-head { background: var(--g700); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+#hzb .exp-head h2 { font-family: 'DM Serif Display', serif; color: #fff; font-size: 1.05rem; }
+#hzb .exp-head-r { display: flex; gap: 8px; align-items: center; }
+#hzb .btn-close-exp { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 6px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: .9rem; transition: background .15s; }
+#hzb .btn-close-exp:hover { background: rgba(255,255,255,.28); }
+#hzb .exp-body { overflow-y: auto; flex: 1; }
+#hzb .cwrap { background: #0d1117; overflow: hidden; }
+#hzb .ctop { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; background: #161b22; border-bottom: 1px solid #30363d; }
+#hzb .cdots { display: flex; gap: 5px; }
+#hzb .cdots span { width: 9px; height: 9px; border-radius: 50%; }
+#hzb .clang { font-size: .71rem; color: #6e7681; letter-spacing: .05em; }
+#hzb .btn-copy { background: var(--g500); border: none; color: #fff; border-radius: 6px; padding: 5px 12px; font-size: .75rem; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; transition: background .2s; }
+#hzb .btn-copy:hover { background: var(--g400); }
+#hzb .btn-copy.ok { background: #27ae60; }
+#hzb .carea { color: #e6edf3; font-family: 'Courier New', monospace; font-size: .72rem; line-height: 1.65; padding: 16px 18px; overflow-x: auto; white-space: pre; max-height: 60vh; overflow-y: auto; }
+#hzb .carea::-webkit-scrollbar { width: 5px; height: 5px; }
+#hzb .carea::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+/* TOAST */
+#hzb .toast { position: fixed; bottom: 22px; right: 22px; background: var(--g700); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: .82rem; font-family: 'DM Sans', sans-serif; box-shadow: var(--sl); transform: translateY(60px); opacity: 0; transition: transform .3s, opacity .3s; z-index: 999; }
+#hzb .toast.on { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 680px) {
+  #hzb { height: auto; overflow: auto; }
+  #hzb .shell { flex-direction: column; overflow: auto; }
+  #hzb .sb-left { width: 100%; border-right: none; border-bottom: 1px solid var(--bd); max-height: 200px; }
+  #hzb .sb-right { max-width: 100%; border-left: none; border-top: 1px solid var(--bd); }
+  #hzb .ps-faqg-grid { grid-template-columns: 1fr; }
+  #hzb .pframe { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+<div id="hzb">
+
+  <header class="topbar">
+    <div class="brand">🌿 FAQ Builder <span class="badge">Horizonte</span></div>
+    <div>
+      <button class="btn-gold" onclick="HZB.openExport()">⬇ Exportar HTML</button>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sb-left">
+      <div class="sb-top">
+        <div class="sb-label">Seções FAQ</div>
+        <button class="btn-add" onclick="HZB.addSec()">+ Nova seção FAQ</button>
+      </div>
+      <div class="sec-list" id="hzb-slist">
+        <div class="sb-empty">Nenhuma seção ainda.<br>Clique em <strong>+ Nova seção FAQ</strong>.</div>
+      </div>
+    </aside>
+
+    <!-- CENTER PREVIEW -->
+    <main class="center">
+      <div class="center-top">
+        <div class="prev-dots">
+          <span style="background:#ff5f57"></span>
+          <span style="background:#febc2e"></span>
+          <span style="background:#28c840"></span>
+        </div>
+        <span>Preview</span>
+      </div>
+      <div class="center-body">
+        <div class="pframe">
+          <div id="hzb-preview">
+            <div class="pempty">Adicione uma seção FAQ para ver a pré-visualização.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT EDITOR -->
+    <aside class="sb-right" id="hzb-sbright">
+      <div class="ed-head">
+        <span class="ed-head-title" id="hzb-ed-title">Editor</span>
+      </div>
+      <div class="ed-body" id="hzb-ed-body">
+        <div class="ed-nosel">
+          <div class="ico">👈</div>
+          <p>Selecione uma seção para editar.</p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div class="exp-overlay" id="hzb-expoverlay" onclick="HZB.closeExportOnBg(event)">
+    <div class="exp-modal">
+      <div class="exp-head">
+        <h2>HTML gerado</h2>
+        <div class="exp-head-r">
+          <button class="btn-copy" id="hzb-cpybtn" onclick="HZB.copyCode()">📋 Copiar</button>
+          <button class="btn-close-exp" onclick="HZB.closeExport()">✕</button>
+        </div>
+      </div>
+      <div class="exp-body">
+        <div class="cwrap">
+          <div class="ctop">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="cdots">
+                <span style="background:#ff5f57"></span>
+                <span style="background:#febc2e"></span>
+                <span style="background:#28c840"></span>
+              </div>
+              <span class="clang">HTML</span>
+            </div>
+          </div>
+          <div class="carea" id="hzb-carea"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="hzb-toast"></div>
+</div>
+
+<script>
+const HZB = (() => {
+  const FAQ_ICO = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z" fill="currentColor"/></svg>';
+
+  let secs     = [];
+  let activeId = null;
+
+  function uid() { return 'hz' + Date.now() + Math.floor(Math.random() * 9999); }
+
+  function defData() {
+    return {
+      title: 'Perguntas frequentes',
+      faqs: [
+        { id: uid(), q: 'O produto é original?', a: '<p>Sim, trabalhamos apenas com produtos originais e de fornecedores confiáveis.</p>' },
+        { id: uid(), q: 'Vocês enviam para todo o Brasil?', a: '<p>Sim, enviamos para todo o território nacional.</p>' },
+      ]
+    };
+  }
+
+  // ---- Section ops ----
+  function addSec() {
+    const s = { id: uid(), name: 'FAQ Geral', data: defData() };
+    secs.push(s);
+    renderSB();
+    selectSec(s.id);
+    renderPreview();
+    toast('✅ Seção FAQ adicionada');
+  }
+
+  function delSec(id) {
+    secs = secs.filter(s => s.id !== id);
+    if (activeId === id) activeId = secs.length ? secs[0].id : null;
+    renderSB();
+    if (activeId) selectSec(activeId); else collapseEditor();
+    renderPreview();
+  }
+
+  function moveSec(id, d) {
+    const i = secs.findIndex(s => s.id === id);
+    const ni = i + d;
+    if (ni < 0 || ni >= secs.length) return;
+    [secs[i], secs[ni]] = [secs[ni], secs[i]];
+    renderSB(); renderPreview();
+  }
+
+  function selectSec(id) {
+    activeId = id;
+    renderSB(); renderEditor(); renderPreview();
+  }
+
+  function gsec(id) { return secs.find(s => s.id === id); }
+
+  // ---- Sidebar ----
+  function renderSB() {
+    const list = document.getElementById('hzb-slist');
+    list.innerHTML = '';
+    if (!secs.length) {
+      list.innerHTML = '<div class="sb-empty">Nenhuma seção ainda.<br>Clique em <strong>+ Nova seção FAQ</strong>.</div>';
+      return;
+    }
+    secs.forEach(s => {
+      const c = document.createElement('div');
+      c.className = 'sc' + (activeId === s.id ? ' active' : '');
+      c.dataset.id = s.id;
+      c.innerHTML = `
+        <div class="sc-inner">
+          <div class="sc-ico">❓</div>
+          <div class="sc-info">
+            <div class="sc-name">${xe(s.name)}</div>
+            <div class="sc-type">FAQ Geral</div>
+          </div>
+          <div class="sc-acts">
+            <button class="sc-btn" title="Subir" onclick="event.stopPropagation();HZB.moveSec('${s.id}',-1)">↑</button>
+            <button class="sc-btn" title="Descer" onclick="event.stopPropagation();HZB.moveSec('${s.id}',1)">↓</button>
+            <button class="sc-btn del" title="Remover" onclick="event.stopPropagation();HZB.delSec('${s.id}')">✕</button>
+          </div>
+        </div>`;
+      c.addEventListener('click', () => selectSec(s.id));
+      list.appendChild(c);
+    });
+  }
+
+  // ---- Editor ----
+  function collapseEditor() {
+    document.getElementById('hzb-ed-title').textContent = 'Editor';
+    document.getElementById('hzb-ed-body').innerHTML =
+      '<div class="ed-nosel"><div class="ico">👈</div><p>Selecione uma seção para editar.</p></div>';
+  }
+
+  function renderEditor() {
+    const s = gsec(activeId);
+    if (!s) { collapseEditor(); return; }
+    document.getElementById('hzb-ed-title').textContent = s.name;
+    const body = document.getElementById('hzb-ed-body');
+    body.innerHTML = '';
+
+    // Name panel
+    const nameEl = document.createElement('div');
+    nameEl.className = 'ep';
+    nameEl.innerHTML = `
+      <div class="eh"><div class="dot" style="background:#00897b"></div>Identificação</div>
+      <div class="eb">
+        <div class="fr">
+          <label class="lb">Rótulo interno</label>
+          <input type="text" class="inp" id="hzb-secname-${s.id}" value="${xe(s.name)}">
+        </div>
+        <div class="fr">
+          <label class="lb">Título exibido</label>
+          <input type="text" class="inp" id="hzb-faqg-title-${s.id}" value="${xe(s.data.title)}">
+        </div>
+      </div>`;
+    body.appendChild(nameEl);
+
+    // FAQ list panel
+    const faqEl = document.createElement('div');
+    faqEl.className = 'ep';
+    faqEl.innerHTML = `
+      <div class="eh"><div class="dot" style="background:#00897b"></div>Perguntas</div>
+      <div class="eb">
+        <div class="rl" id="hzb-faqlist-${s.id}"></div>
+        <button class="btn-add-rep" onclick="HZB.addFaq('${s.id}')">+ Adicionar pergunta</button>
+      </div>`;
+    body.appendChild(faqEl);
+
+    requestAnimationFrame(() => {
+      document.getElementById(`hzb-secname-${s.id}`).addEventListener('input', function() {
+        gsec(s.id).name = this.value;
+        document.getElementById('hzb-ed-title').textContent = this.value;
+        renderSB();
+      });
+      document.getElementById(`hzb-faqg-title-${s.id}`).addEventListener('input', function() {
+        gsec(s.id).data.title = this.value;
+        renderPreview();
+      });
+      renderFaqList(s.id);
+    });
+  }
+
+  // ---- FAQ list ----
+  function renderFaqList(secId) {
+    const s = gsec(secId);
+    if (!s) return;
+    const list = document.getElementById('hzb-faqlist-' + secId);
+    if (!list) return;
+    list.innerHTML = '';
+    s.data.faqs.forEach((f, i) => {
+      const item = document.createElement('div');
+      item.className = 'ri';
+      item.dataset.fid = f.id;
+      item.innerHTML = `
+        <div class="rh">
+          <span class="rnum">#${i+1}</span>
+          <span class="rlbl">Pergunta</span>
+          <div style="display:flex;gap:3px;margin-left:auto;margin-right:4px">
+            <button class="rmove" title="Subir" onclick="HZB.moveFaqUp('${secId}','${f.id}')" ${i===0?'disabled':''}>▲</button>
+            <button class="rmove" title="Descer" onclick="HZB.moveFaqDown('${secId}','${f.id}')" ${i===s.data.faqs.length-1?'disabled':''}>▼</button>
+          </div>
+          <button class="rdel" onclick="HZB.remFaq('${secId}','${f.id}')">✕</button>
+        </div>
+        <div class="rb">
+          <div>
+            <label class="lb">Pergunta</label>
+            <input type="text" class="inp" id="hzb-fq-${f.id}" value="${xe(f.q)}" placeholder="Pergunta...">
+          </div>
+          <div>
+            <label class="lb">Resposta</label>
+            ${rteHTML('hzb-fa-' + f.id, 'Resposta...')}
+          </div>
+        </div>`;
+      list.appendChild(item);
+      requestAnimationFrame(() => {
+        const qEl = document.getElementById('hzb-fq-' + f.id);
+        if (qEl) qEl.addEventListener('input', function() {
+          const faq = gsec(secId).data.faqs.find(x => x.id === f.id);
+          if (faq) { faq.q = this.value; renderPreview(); }
+        });
+        const aEl = document.getElementById('hzb-fa-' + f.id);
+        if (aEl) initRTE(aEl, f.a, html => {
+          const faq = gsec(secId).data.faqs.find(x => x.id === f.id);
+          if (faq) { faq.a = html; renderPreview(); }
+        });
+      });
+    });
+  }
+
+  function addFaq(secId) {
+    gsec(secId).data.faqs.push({ id: uid(), q: '', a: '' });
+    renderFaqList(secId); renderPreview();
+  }
+  function remFaq(secId, fid) {
+    const s = gsec(secId);
+    s.data.faqs = s.data.faqs.filter(f => f.id !== fid);
+    renderFaqList(secId); renderPreview();
+  }
+  function moveFaqUp(secId, fid) {
+    const s = gsec(secId);
+    const idx = s.data.faqs.findIndex(f => f.id === fid);
+    if (idx <= 0) return;
+    [s.data.faqs[idx - 1], s.data.faqs[idx]] = [s.data.faqs[idx], s.data.faqs[idx - 1]];
+    renderFaqList(secId); renderPreview();
+  }
+  function moveFaqDown(secId, fid) {
+    const s = gsec(secId);
+    const idx = s.data.faqs.findIndex(f => f.id === fid);
+    if (idx < 0 || idx >= s.data.faqs.length - 1) return;
+    [s.data.faqs[idx], s.data.faqs[idx + 1]] = [s.data.faqs[idx + 1], s.data.faqs[idx]];
+    renderFaqList(secId); renderPreview();
+  }
+
+  // ---- Rich text editor ----
+  function rteHTML(id, placeholder) {
+    return `
+      <div class="rte-wrap">
+        <div class="rte-toolbar" data-rte="${id}">
+          <button class="rte-btn" data-cmd="bold" title="Negrito"><b>B</b></button>
+          <button class="rte-btn" data-cmd="italic" title="Itálico"><i>I</i></button>
+          <div class="rte-sep"></div>
+          <button class="rte-btn" data-cmd="insertUnorderedList" title="Lista">• lista</button>
+          <button class="rte-btn" data-cmd="insertOrderedList" title="Numerada">1. lista</button>
+          <div class="rte-sep"></div>
+          <button class="rte-btn" data-cmd="removeFormat" title="Limpar">✕ fmt</button>
+        </div>
+        <div class="rte-area" id="${id}" contenteditable="true" data-placeholder="${placeholder}"></div>
+      </div>`;
+  }
+
+  function initRTE(el, initialHtml, onChange) {
+    if (!el) return;
+    el.innerHTML = initialHtml || '';
+    const toolbar = el.closest('.rte-wrap').querySelector('.rte-toolbar');
+    toolbar.querySelectorAll('.rte-btn').forEach(btn => {
+      btn.addEventListener('mousedown', e => {
+        e.preventDefault();
+        document.execCommand(btn.dataset.cmd, false, null);
+        el.focus(); onChange(el.innerHTML);
+      });
+    });
+    el.addEventListener('input', () => onChange(el.innerHTML));
+  }
+
+  // ---- Preview ----
+  function renderPreview() {
+    const pc = document.getElementById('hzb-preview');
+    if (!secs.length) {
+      pc.innerHTML = '<div class="pempty">Adicione uma seção FAQ para ver a pré-visualização.</div>';
+      return;
+    }
+    pc.innerHTML = secs.map(s => {
+      const d = s.data;
+      const faqs = d.faqs || [];
+      const half = Math.ceil(faqs.length / 2);
+      const left  = faqs.slice(0, half);
+      const right = faqs.slice(half);
+      function faqItems(list) {
+        return list.map(f => `
+          <details class="ps-fi">
+            <summary class="ps-ft"><span>${xe(f.q || 'Pergunta')}</span><span class="ps-fic" aria-hidden="true">${FAQ_ICO}</span></summary>
+            <div class="ps-fb"><div class="ps-fb-inner">${f.a || '<em>Sem resposta.</em>'}</div></div>
+          </details>`).join('');
+      }
+      return `
+        <div style="margin-bottom:32px">
+          <div class="ps-faqg-title">${xe(d.title || 'Perguntas frequentes')}</div>
+          <div class="ps-faqg-grid">
+            <div class="ps-faq">${faqItems(left)}</div>
+            <div class="ps-faq">${faqItems(right)}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ---- Export HTML puro ----
+  const FAQ_CSS = `#hz-pg{color:#092312}
+#hz-pg *{box-sizing:border-box;margin:0;padding:0}
+#hz-pg .hz-faqg{padding:44px 0}
+#hz-pg .hz-faqg-title{font-size:1.2rem;font-weight:600;margin-bottom:22px;color:#092312}
+#hz-pg .hz-faqg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#hz-pg .hz-faq{display:flex;flex-direction:column;gap:8px}
+#hz-pg .hz-fi{border:1px solid #d4cdb8;border-radius:8px;overflow:hidden}
+#hz-pg .hz-ft{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-size:.9rem;font-weight:500;color:#092312;background:#fff;list-style:none;border:none;width:100%;text-align:left;gap:10px;transition:background .15s}
+#hz-pg .hz-ft::marker,#hz-pg .hz-ft::-webkit-details-marker{display:none}
+#hz-pg .hz-ft:hover{background:#f5f1e8}
+#hz-pg .hz-fic{flex-shrink:0;color:#7a7a64;transition:transform .3s,color .2s;display:flex;align-items:center}
+#hz-pg .hz-fic svg{width:16px;height:16px;display:block}
+#hz-pg details.hz-fi[open] .hz-fic{transform:rotate(45deg);color:#4a9155}
+#hz-pg .hz-fb-i{padding:10px 16px 14px;font-size:.85rem;line-height:1.7;border-top:1px solid #d4cdb8;color:#092312}
+#hz-pg .hz-fb-i ul{padding-left:1.4em;margin:.3em 0}
+#hz-pg .hz-fb-i ol{padding-left:1.6em;margin:.3em 0}
+#hz-pg .hz-fb-i li{margin-bottom:.2em}
+#hz-pg .hz-fb-i strong{font-weight:600}
+#hz-pg .hz-fb-i em{font-style:italic}
+@media(max-width:640px){
+  #hz-pg .hz-faqg{padding:28px 0}
+  #hz-pg .hz-faqg-grid{grid-template-columns:1fr}
+}`;
+
+  function genHTML() {
+    if (!secs.length) return '<!-- Nenhuma seção adicionada. -->';
+    const FAQ_ICO_EXP = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z" fill="currentColor"/></svg>';
+    const sections = secs.map(s => {
+      const d = s.data;
+      const faqs = d.faqs || [];
+      const half = Math.ceil(faqs.length / 2);
+      const left  = faqs.slice(0, half);
+      const right = faqs.slice(half);
+      function faqItems(list) {
+        return list.map(f => {
+          const q = encA(xe(f.q || ''));
+          const a = encA(f.a || '');
+          return `        <details class="hz-fi" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="hz-ft"><span itemprop="name">${q}</span><span class="hz-fic" aria-hidden="true">${FAQ_ICO_EXP}</span></summary>
+          <div class="hz-fb" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <div class="hz-fb-i" itemprop="text">${a}</div>
+          </div>
+        </details>`;
+        }).join('\n');
+      }
+      const title = encA(xe(d.title || 'Perguntas frequentes'));
+      return `  <section class="hz-faqg" aria-label="${title}" itemscope itemtype="https://schema.org/FAQPage">
+    <h2 class="hz-faqg-title">${title}</h2>
+    <div class="hz-faqg-grid">
+      <div class="hz-faq">
+${faqItems(left)}
+      </div>
+      <div class="hz-faq">
+${faqItems(right)}
+      </div>
+    </div>
+  </section>`;
+    }).join('\n\n');
+    return `<div id="hz-pg">\n${sections}\n</div>`;
+  }
+
+  // ---- Export modal ----
+  function openExport() {
+    document.getElementById('hzb-carea').textContent = genHTML();
+    document.getElementById('hzb-expoverlay').classList.add('open');
+  }
+  function closeExport() {
+    document.getElementById('hzb-expoverlay').classList.remove('open');
+  }
+  function closeExportOnBg(e) {
+    if (e.target === document.getElementById('hzb-expoverlay')) closeExport();
+  }
+  function copyCode() {
+    navigator.clipboard.writeText(document.getElementById('hzb-carea').textContent).then(() => {
+      const b = document.getElementById('hzb-cpybtn');
+      b.textContent = '✓ Copiado!'; b.classList.add('ok');
+      toast('📋 Código copiado!');
+      setTimeout(() => { b.textContent = '📋 Copiar'; b.classList.remove('ok'); }, 2200);
+    });
+  }
+
+  // ---- Utils ----
+  function xe(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function encA(s) {
+    return String(s || '').split(/(<[^>]*>)/).map((part, i) =>
+      i % 2 === 0 ? part.replace(/[^\x00-\x7E]/g, c => '&#' + c.charCodeAt(0) + ';') : part
+    ).join('');
+  }
+  function toast(msg) {
+    const t = document.getElementById('hzb-toast');
+    t.textContent = msg; t.classList.add('on');
+    setTimeout(() => t.classList.remove('on'), 2400);
+  }
+
+  return {
+    addSec, delSec, moveSec, selectSec,
+    addFaq, remFaq, moveFaqUp, moveFaqDown,
+    openExport, closeExport, closeExportOnBg, copyCode,
+  };
+})();
+</script>
+</body>
+</html>
